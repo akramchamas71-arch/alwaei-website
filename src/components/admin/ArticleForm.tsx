@@ -19,6 +19,9 @@ export default function ArticleForm({
       {article?.pdf_file && (
         <input type="hidden" name="existing_pdf_file" value={article.pdf_file} />
       )}
+      {article?.video_file && (
+        <input type="hidden" name="existing_video_file" value={article.video_file} />
+      )}
 
       <div>
         <label className="block text-sm font-semibold mb-1">العنوان</label>
@@ -124,6 +127,34 @@ export default function ArticleForm({
             alt="الغلاف الحالي"
             className="mt-2 h-28 rounded-lg object-cover"
           />
+        )}
+      </div>
+
+      <div>
+        <label className="block text-sm font-semibold mb-1">فيديو (اختياري)</label>
+        <input
+          type="file"
+          name="video_file"
+          accept="video/mp4,video/webm,video/quicktime"
+          className="block"
+        />
+        <p className="text-xs text-muted mt-1">
+          مقابلة أو محاضرة مصوّرة (MP4 يفضَّل، حتى 140 ميغابايت تقريباً). يظهر
+          الفيديو في مشغّل أعلى صفحة المقال، وتُستعمل صورة الغلاف واجهةً له.
+        </p>
+        {article?.video_file && (
+          <div className="mt-2 space-y-2">
+            <video
+              src={article.video_file}
+              controls
+              preload="metadata"
+              className="h-40 rounded-lg bg-black"
+            />
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="remove_video" value="1" />
+              حذف الفيديو الحالي
+            </label>
+          </div>
         )}
       </div>
 

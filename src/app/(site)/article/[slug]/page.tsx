@@ -108,7 +108,16 @@ export default async function ArticlePage(props: PageProps<"/article/[slug]">) {
         <span>{formatDate(article.published_at)}</span>
       </div>
 
-      {article.cover_image && (
+      {article.video_file ? (
+        <video
+          src={article.video_file}
+          poster={article.cover_image || undefined}
+          controls
+          playsInline
+          preload="metadata"
+          className="w-full max-h-[80vh] rounded-lg mb-8 bg-black"
+        />
+      ) : article.cover_image && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={article.cover_image}
@@ -135,7 +144,7 @@ export default async function ArticlePage(props: PageProps<"/article/[slug]">) {
             تحميل الملف (PDF)
           </a>
         </div>
-      ) : (
+      ) : paragraphs.length === 0 && article.video_file ? null : (
         <>
           <div className="prose-article">
             {paragraphs.map((p, i) => (

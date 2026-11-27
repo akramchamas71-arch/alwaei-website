@@ -27,6 +27,7 @@ export type Article = {
   content: string;
   cover_image: string | null;
   pdf_file: string | null;
+  video_file: string | null;
   category_id: number;
   author_name: string;
   status: "published" | "draft";
@@ -175,6 +176,7 @@ export type ArticleInput = {
   content: string;
   cover_image: string | null;
   pdf_file: string | null;
+  video_file: string | null;
   category_id: number;
   author_name: string;
   status: "published" | "draft";
@@ -185,8 +187,8 @@ export type ArticleInput = {
 export function createArticle(input: ArticleInput): number {
   const stmt = db.prepare(`
     INSERT INTO articles
-      (slug, title, excerpt, content, cover_image, pdf_file, category_id, author_name, status, is_featured, published_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      (slug, title, excerpt, content, cover_image, pdf_file, video_file, category_id, author_name, status, is_featured, published_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   const result = stmt.run(
     input.slug,
@@ -195,6 +197,7 @@ export function createArticle(input: ArticleInput): number {
     input.content,
     input.cover_image,
     input.pdf_file,
+    input.video_file,
     input.category_id,
     input.author_name,
     input.status,
@@ -227,7 +230,7 @@ async function notifyWhatsApp(input: ArticleInput): Promise<void> {
 export function updateArticle(id: number, input: ArticleInput) {
   db.prepare(`
     UPDATE articles SET
-      slug = ?, title = ?, excerpt = ?, content = ?, cover_image = ?, pdf_file = ?,
+      slug = ?, title = ?, excerpt = ?, content = ?, cover_image = ?, pdf_file = ?, video_file = ?,
       category_id = ?, author_name = ?, status = ?, is_featured = ?,
       published_at = ?, updated_at = datetime('now')
     WHERE id = ?
@@ -238,6 +241,7 @@ export function updateArticle(id: number, input: ArticleInput) {
     input.content,
     input.cover_image,
     input.pdf_file,
+    input.video_file,
     input.category_id,
     input.author_name,
     input.status,

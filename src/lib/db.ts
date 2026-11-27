@@ -105,6 +105,24 @@ if (!articleColumnsForPdf.some((c) => c.name === "pdf_file")) {
   }
 }
 
+// Migration: add video_file to articles if it doesn't exist yet. Stores the
+// path (e.g. /uploads/169...-123.mp4) to an admin-uploaded video (an
+// interview, a talk) that is shown in a player at the top of the article.
+// Same parallel-worker race guard as the migrations above.
+const articleColumnsForVideo = db.prepare("PRAGMA table_info(articles)").all() as {
+  name: string;
+}[];
+if (!articleColumnsForVideo.some((c) => c.name === "video_file")) {
+  try {
+    db.exec("ALTER TABLE articles ADD COLUMN video_file TEXT");
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    if (!/duplicate column/i.test(message)) {
+      throw err;
+    }
+  }
+}
+
 // One-time correction: the admin display name was seeded with a misspelling
 // of the author's surname (شمس instead of شمص).
 db.exec(

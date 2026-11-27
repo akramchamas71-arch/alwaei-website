@@ -85,6 +85,7 @@ export async function POST(req: NextRequest) {
     content,
     cover_image: null,
     pdf_file: null,
+    video_file: null,
     category_id: category.id,
     author_name: str(body.author_name) || "الوعي",
     status,

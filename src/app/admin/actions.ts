@@ -39,7 +39,7 @@ async function requireAuth() {
   return user;
 }
 
-// Shared by the cover-image upload and the PDF-attachment upload: both are
+// Shared by the cover-image, PDF-attachment and video uploads: all are
 // written under the same `data/` directory as the SQLite database, which
 // lives on Railway's persistent volume. `public/` is rebuilt from the git
 // source on every deploy, so a file written there at runtime would
@@ -84,6 +84,13 @@ export async function saveArticleAction(formData: FormData) {
   const uploadedPdf = await saveUploadedFile(pdfFile, ".pdf");
   const existingPdf = String(formData.get("existing_pdf_file") || "") || null;
 
+  const videoFile = formData.get("video_file") as File | null;
+  const uploadedVideo = await saveUploadedFile(videoFile, ".mp4");
+  const removeVideo = formData.get("remove_video") === "1";
+  const existingVideo = removeVideo
+    ? null
+    : String(formData.get("existing_video_file") || "") || null;
+
   const input: ArticleInput = {
     slug,
     title,
@@ -91,6 +98,7 @@ export async function saveArticleAction(formData: FormData) {
     content,
     cover_image: uploadedImage || existingImage,
     pdf_file: uploadedPdf || existingPdf,
+    video_file: uploadedVideo || existingVideo,
     category_id: categoryId,
     author_name: authorName || "الوعي",
     status,
