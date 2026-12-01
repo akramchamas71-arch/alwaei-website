@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { headers } from "next/headers";
+import { recordPageView } from "@/lib/pageViews";
 import {
   getFeaturedArticles,
   getPublishedArticlesExcludingCategory,
@@ -15,7 +17,10 @@ import Reveal from "@/components/Reveal";
 // an on-demand revalidation that may not fire for every code path.
 export const dynamic = "force-dynamic";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const ua = (await headers()).get("user-agent");
+  recordPageView("/", null, ua);
+
   const featured = getFeaturedArticles(6);
   // Breaking (عاجل) wire items get their own ticker + box below instead —
   // there are far too many of them published per day for them to also

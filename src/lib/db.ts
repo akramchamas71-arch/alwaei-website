@@ -61,6 +61,15 @@ db.exec(`
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS page_views (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    path TEXT NOT NULL,
+    article_id INTEGER,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE INDEX IF NOT EXISTS idx_page_views_created_at ON page_views(created_at);
+  CREATE INDEX IF NOT EXISTS idx_page_views_article_id ON page_views(article_id);
 `);
 
 // Migration: add external_url to articles if it doesn't exist yet (used for
