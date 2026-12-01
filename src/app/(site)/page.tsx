@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { headers } from "next/headers";
+import { isBot, isPrefetch, recordPageView } from "@/lib/analytics";
 import {
   getFeaturedArticles,
   getPublishedArticlesExcludingCategory,
@@ -15,7 +17,13 @@ import Reveal from "@/components/Reveal";
 // an on-demand revalidation that may not fire for every code path.
 export const dynamic = "force-dynamic";
 
-export default function HomePage() {
+export default async function HomePage() {
+  // Server-side visit tracking (one row per real visit, no client script).
+  const h = await headers();
+  if (!isBot(h.get("user-agent")) && !isPrefetch(h)) {
+    recordPageView("/", null);
+  }
+
   const featured = getFeaturedArticles(6);
   // Breaking (عاجل) wire items get their own ticker + box below instead —
   // there are far too many of them published per day for them to also
