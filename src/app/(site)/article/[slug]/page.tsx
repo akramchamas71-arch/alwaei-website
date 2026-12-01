@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { headers } from "next/headers";
+import { recordPageView } from "@/lib/pageViews";
 import { getArticleBySlug, getArticlesByCategory } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -46,6 +48,9 @@ export default async function ArticlePage(props: PageProps<"/article/[slug]">) {
   const { slug } = await props.params;
   const article = getArticleBySlug(slug);
   if (!article || article.status !== "published") notFound();
+
+  const ua = (await headers()).get("user-agent");
+  recordPageView(`/article/${article.slug}`, article.id, ua);
 
   const related = getArticlesByCategory(article.category_id, 4).filter(
     (a) => a.id !== article.id
