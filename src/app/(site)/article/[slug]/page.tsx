@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { getArticleBySlug, getArticlesByCategory } from "@/lib/data";
+import { getArticleBySlug, getArticlesByCategory, incrementViews } from "@/lib/data";
+import { headers } from "next/headers";
+import { isBot, isPrefetch, recordPageView } from "@/lib/analytics";
 import { formatDate } from "@/lib/format";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import ArticleCard from "@/components/ArticleCard";
@@ -46,6 +48,13 @@ export default async function ArticlePage(props: PageProps<"/article/[slug]">) {
   const { slug } = await props.params;
   const article = getArticleBySlug(slug);
   if (!article || article.status !== "published") notFound();
+
+  // Server-side visit tracking (one row per real visit, no client script).
+  const h = await headers();
+  if (!isBot(h.get("user-agent")) && !isPrefetch(h)) {
+    recordPageView(`/article/${article.slug}`, article.id);
+    incrementViews(article.id);
+  }
 
   const related = getArticlesByCategory(article.category_id, 4).filter(
     (a) => a.id !== article.id
